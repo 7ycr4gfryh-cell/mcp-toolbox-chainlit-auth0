@@ -1,0 +1,27 @@
+# Registry of downstream OAuth-protected resources. Onboard a new one by adding an
+# entry here (+ its client secret + registering the gateway callback on its provider).
+# No code changes. String values support ${ENV_VAR} expansion; client_secret_ref may be
+# "env:VAR", "sm:secret-name" (Secret Manager), or a literal.
+resources:
+  bigquery:
+    auth_url: https://accounts.google.com/o/oauth2/v2/auth
+    token_url: https://oauth2.googleapis.com/token
+    scopes:
+      - openid
+      - email
+      - https://www.googleapis.com/auth/bigquery
+    client_id: ${GOOGLE_OAUTH_CLIENT_ID}
+    client_secret_ref: env:GOOGLE_OAUTH_CLIENT_SECRET
+    authorize_extra:
+      access_type: offline
+      prompt: consent
+      include_granted_scopes: "false"
+
+  # Onboard another resource with config only — example:
+  # snowflake:
+  #   auth_url: https://<acct>.snowflakecomputing.com/oauth/authorize
+  #   token_url: https://<acct>.snowflakecomputing.com/oauth/token-request
+  #   scopes: ["session:role-any"]
+  #   client_id: ${SNOWFLAKE_OAUTH_CLIENT_ID}
+  #   client_secret_ref: sm:snowflake-oauth-secret
+  #   authorize_extra: {}

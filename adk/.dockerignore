@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+**/__pycache__/
+tokens/
+client_secret.json
+*.env
+.env
+**/.env
+.adk/
+**/.adk/
+.DS_Store

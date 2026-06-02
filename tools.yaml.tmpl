@@ -1,0 +1,28 @@
+sources:
+  bq:
+    kind: bigquery
+    project: ${PROJECT_ID}
+    location: US
+    useClientOAuth: true        # forward the CALLER's OAuth token to BigQuery; no service account
+
+tools:
+  list_tables:
+    kind: bigquery-list-table-ids
+    source: bq
+    description: List table IDs in a BigQuery dataset.
+
+  run_sql:
+    kind: bigquery-execute-sql
+    source: bq
+    description: Run a read-only BigQuery SQL query.
+
+  list_datasets:
+    kind: bigquery-list-dataset-ids
+    source: bq
+    description: List dataset IDs in the project.
+
+toolsets:
+  demo:
+    - list_datasets
+    - list_tables
+    - run_sql

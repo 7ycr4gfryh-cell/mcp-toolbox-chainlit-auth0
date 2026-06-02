@@ -1,0 +1,31 @@
+# --- Secrets / credentials (NEVER commit) ---
+# OAuth client secret (Desktop client)
+adk/client_secret.json
+# per-user OAuth access + refresh tokens
+adk/tokens/
+# local env config (commit .env.example instead)
+**/.env
+# your filled-in config + rendered template (commit the .example / .tmpl)
+setup.env
+/tools.yaml
+
+# --- Python ---
+adk/.venv/
+__pycache__/
+*.pyc
+
+# --- ADK runtime (sessions/artifacts) ---
+**/.adk/
+
+# --- Chainlit auto-generated boilerplate (keep config.toml, ignore the rest) ---
+adk/.chainlit/translations/
+**/chainlit.md
+
+# --- Toolbox binary (137MB, platform-specific; download via README) ---
+toolbox
+
+# --- macOS ---
+.DS_Store
+
+# gateway service venv
+gateway/.venv/

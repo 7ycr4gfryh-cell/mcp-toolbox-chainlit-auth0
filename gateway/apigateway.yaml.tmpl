@@ -1,0 +1,33 @@
+# OpenAPI v2 (Swagger) for an API Gateway that publicly fronts ONLY the token-gateway's browser
+# OAuth endpoints. ${GATEWAY_RUN_URL} is injected by scripts/07_deploy_apigateway.sh.
+#
+# API Gateway invokes the backend as its configured SA (apigw-sa), minting an ID token with
+# jwt_audience = the Cloud Run service URL. So the backend can be IAM-only (no allUsers) while the
+# browser reaches /connect/* through this public gateway. No `security:` here = no inbound auth
+# (correct for an OAuth redirect/callback the browser hits unauthenticated).
+swagger: "2.0"
+info:
+  title: token-gateway-connect
+  description: Public front for the token-gateway browser OAuth endpoints.
+  version: "1.0.0"
+schemes:
+  - https
+produces:
+  - application/json
+x-google-backend:
+  address: ${GATEWAY_RUN_URL}
+  jwt_audience: ${GATEWAY_RUN_URL}
+  path_translation: APPEND_PATH_TO_ADDRESS
+paths:
+  /connect/start:
+    get:
+      operationId: connectStart
+      responses:
+        "302":
+          description: Redirect to the provider consent screen.
+  /connect/callback:
+    get:
+      operationId: connectCallback
+      responses:
+        "200":
+          description: Token stored; success page.
