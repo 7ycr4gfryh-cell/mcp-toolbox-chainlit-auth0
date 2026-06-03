@@ -11,6 +11,15 @@ source "$(dirname "$0")/lib.sh"
 GATEWAY_PUBLIC="${GATEWAY_PUBLIC:-1}"
 
 ENV="GOOGLE_CLOUD_PROJECT=${PROJECT_ID}##GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}##AGENT_SA_EMAIL=${AGENT_SA_EMAIL}##RESOURCES_FILE=resources.yaml"
+SECRETS="GOOGLE_OAUTH_CLIENT_SECRET=${SECRET_GOOGLE_OAUTH}:latest,LINK_SIGNING_SECRET=${SECRET_LINK}:latest"
+
+# Optional second stamp: wire the 'supplychain' resource when its AS is deployed (scripts/08 sets
+# SUPPLYCHAIN_AS_URL). resources.yaml expands ${SUPPLYCHAIN_AS_URL}; client secret comes from SM.
+if [[ -n "${SUPPLYCHAIN_AS_URL:-}" ]]; then
+  ENV="${ENV}##SUPPLYCHAIN_AS_URL=${SUPPLYCHAIN_AS_URL}##SUPPLYCHAIN_CLIENT_ID=${SC_CLIENT_ID}"
+  SECRETS="${SECRETS},SUPPLYCHAIN_CLIENT_SECRET=${SECRET_SC_CLIENT}:latest"
+fi
+
 if [[ "$GATEWAY_PUBLIC" == "1" ]]; then
   AUTH_FLAG="--allow-unauthenticated"
 else
@@ -24,7 +33,7 @@ gcloud run deploy "$GATEWAY_SERVICE" --quiet \
   --source "$ROOT/gateway" --region "$REGION" $AUTH_FLAG \
   --service-account "$GATEWAY_SA_EMAIL" --max-instances "$MAX_INSTANCES" \
   --set-env-vars="^##^${ENV}" \
-  --set-secrets="GOOGLE_OAUTH_CLIENT_SECRET=${SECRET_GOOGLE_OAUTH}:latest,LINK_SIGNING_SECRET=${SECRET_LINK}:latest"
+  --set-secrets="${SECRETS}"
 
 GATEWAY_URL_ACTUAL="$(service_url "$GATEWAY_SERVICE")"
 # Pin GATEWAY_URL to its real https URL: the require_agent ID-token audience (and callback base in public mode).

@@ -33,6 +33,13 @@ OAuth systems**. The gateway is the only place that holds the Google client secr
 refresh tokens, and it's generic: onboard another OAuth-protected backend by adding an entry to
 `gateway/resources.yaml` + the agent's `MCP_SERVERS` — no code change.
 
+The pattern is about **MCP + token-passthrough**, not any one MCP implementation. This repo ships
+**two interchangeable "stamps"** behind the same agent + gateway: the **MCP Toolbox** stamp
+(BigQuery, `useClientOAuth`) above, and a **FastMCP-from-OpenAPI** stamp in
+[`supplychain/`](supplychain/README.md) — a self-contained demo that points the *same* gateway at a
+*non-Google* OAuth provider and reproduces the passthrough with a custom `httpx` auth flow. It's the
+clearest proof that the gateway is provider-agnostic and the approach isn't tied to BigQuery.
+
 ## Repo layout
 | Path | What |
 |---|---|
@@ -47,6 +54,7 @@ refresh tokens, and it's generic: onboard another OAuth-protected backend by add
 | `tools.yaml.tmpl` | Toolbox config template (`${PROJECT_ID}` injected by scripts) |
 | `setup.env.example` | Copy to `setup.env`, fill in your values |
 | `scripts/` | Idempotent setup + deploy scripts (`01`–`06`, optional `07`) |
+| [`supplychain/`](supplychain/README.md) | **Second MCP stamp** (FastMCP + OpenAPI): a self-contained demo of the same passthrough against a non-Google OAuth provider |
 | [`SECURITY.md`](SECURITY.md) | Threat model + implemented vs. deferred controls |
 
 ## Prerequisites

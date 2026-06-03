@@ -15,6 +15,12 @@ GATEWAY_URL_ACTUAL="$(service_url "$GATEWAY_SERVICE")"
 # TOOLBOX_INVOKER_AUTH=1 -> agent sends X-Serverless-Authorization (its SA ID token) so the IAM-only
 # Toolbox authorizes the call while Authorization stays free for the user's BigQuery token.
 MCP_SERVERS="[{\"name\":\"bigquery\",\"url\":\"${TOOLBOX_URL_ACTUAL}/mcp\",\"resource\":\"bigquery\"}]"
+# Optional second stamp (FastMCP supply-chain): include it when its IAM-only service is deployed
+# (scripts/08 sets SC_FASTMCP_URL). TOOLBOX_INVOKER_AUTH=1 already makes the agent send its SA ID
+# token in X-Serverless-Authorization to every IAM-only MCP server, so this needs no other change.
+if [[ -n "${SC_FASTMCP_URL:-}" ]]; then
+  MCP_SERVERS="[{\"name\":\"bigquery\",\"url\":\"${TOOLBOX_URL_ACTUAL}/mcp\",\"resource\":\"bigquery\"},{\"name\":\"supplychain\",\"url\":\"${SC_FASTMCP_URL}/mcp\",\"resource\":\"supplychain\"}]"
+fi
 # Browser-facing gateway front for connect links (API Gateway/LB); falls back to the run.app URL.
 GATEWAY_PUBLIC_URL="${GATEWAY_PUBLIC_HOST:-$GATEWAY_URL_ACTUAL}"
 
