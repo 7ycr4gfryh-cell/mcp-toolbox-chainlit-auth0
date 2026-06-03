@@ -16,8 +16,14 @@ gcloud run services delete "$AGENT_SERVICE"   --region "$REGION" --quiet 2>/dev/
 gcloud run services delete "$GATEWAY_SERVICE" --region "$REGION" --quiet 2>/dev/null || true
 gcloud run services delete "$TOOLBOX_SERVICE" --region "$REGION" --quiet 2>/dev/null || true
 
+# Optional second stamp (scripts/08): supply-chain services + its image repo
+gcloud run services delete "$SC_AS_SERVICE"  --region "$REGION" --quiet 2>/dev/null || true
+gcloud run services delete "$SC_MCP_SERVICE" --region "$REGION" --quiet 2>/dev/null || true
+gcloud artifacts repositories delete supplychain --location="$REGION" --quiet 2>/dev/null || true
+
 # Static secrets
-for s in "$SECRET_TOOLS" "$SECRET_CHAINLIT" "$SECRET_LINK" "$SECRET_GOOGLE_OAUTH" "$SECRET_AUTH0"; do
+for s in "$SECRET_TOOLS" "$SECRET_CHAINLIT" "$SECRET_LINK" "$SECRET_GOOGLE_OAUTH" "$SECRET_AUTH0" \
+         "$SECRET_SC_SIGNING" "$SECRET_SC_CLIENT"; do
   gcloud secrets delete "$s" --quiet 2>/dev/null || true
 done
 
@@ -33,7 +39,7 @@ bq rm -r -f -d "${PROJECT_ID}:${DS_B}" 2>/dev/null || true
 gcloud iam roles delete "$VAULT_ROLE_ID" --project="$PROJECT_ID" --quiet 2>/dev/null || true
 
 # Dedicated runtime/front SAs
-for sa in "$AGENT_SA_EMAIL" "$GATEWAY_SA_EMAIL" "$TOOLBOX_SA_EMAIL" "$APIGW_SA_EMAIL"; do
+for sa in "$AGENT_SA_EMAIL" "$GATEWAY_SA_EMAIL" "$TOOLBOX_SA_EMAIL" "$APIGW_SA_EMAIL" "$SC_SA_EMAIL"; do
   gcloud iam service-accounts delete "$sa" --quiet 2>/dev/null || true
 done
 

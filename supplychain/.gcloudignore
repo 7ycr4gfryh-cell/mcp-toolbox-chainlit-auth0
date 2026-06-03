@@ -1,0 +1,11 @@
+# Keep the Cloud Build upload context tiny: only the source files + Dockerfile are needed.
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+*.pyc
+test_passthrough.py
+pytest.ini
+run_local.sh
+README.md
+requirements.txt

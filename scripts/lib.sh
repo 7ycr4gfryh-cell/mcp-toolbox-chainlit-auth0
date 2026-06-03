@@ -24,6 +24,19 @@ AGENT_SERVICE="${AGENT_SERVICE:-analytics-agent}"
 DS_A="${DS_A:-demo_finance}"
 DS_B="${DS_B:-demo_marketing}"
 
+# Second stamp (FastMCP supply-chain demo, scripts/08). sc-oauth-as is public (app-layer auth);
+# sc-fastmcp is IAM-only (FastMCP + the co-located API) and invoked by the agent.
+SC_AS_SERVICE="${SC_AS_SERVICE:-sc-oauth-as}"
+SC_MCP_SERVICE="${SC_MCP_SERVICE:-sc-fastmcp}"
+SC_SA="${SC_SA:-supplychain-sa}"
+SC_SA_EMAIL="${SC_SA}@${PROJECT_ID}.iam.gserviceaccount.com"
+SECRET_SC_SIGNING="supplychain-signing-key"      # stable RSA private key (PEM) for the AS
+SECRET_SC_CLIENT="supplychain-client-secret"     # the gateway's OAuth client secret at the AS
+SC_CLIENT_ID="${SC_CLIENT_ID:-gateway-supplychain}"
+# API Gateway that publicly fronts the IAM-only sc-oauth-as (reuses apigw-sa as the invoker).
+SC_APIGW_API_ID="${SC_APIGW_API_ID:-supplychain-oauth-as}"
+SC_APIGW_GW_ID="${SC_APIGW_GW_ID:-supplychain-oauth-as-gw}"
+
 # Static secrets (per-user data tokens are created dynamically by the gateway vault as tok-*).
 SECRET_TOOLS="toolbox-tools"               # rendered tools.yaml (Toolbox)
 SECRET_CHAINLIT="chainlit-auth-secret"     # Chainlit session signing (agent)

@@ -17,6 +17,21 @@ resources:
       prompt: consent
       include_granted_scopes: "false"
 
+  # Second stamp (FastMCP): a self-contained dummy supply-chain API behind its own embedded
+  # OAuth server (see ../supplychain). Demonstrates the gateway is provider-agnostic — a
+  # non-Google OAuth provider onboarded by config only. Start ../supplychain/run_local.sh first.
+  supplychain:
+    auth_url: ${SUPPLYCHAIN_AS_URL}/authorize
+    token_url: ${SUPPLYCHAIN_AS_URL}/token
+    revoke_url: ${SUPPLYCHAIN_AS_URL}/revoke
+    scopes:
+      - openid
+      - orders.read
+      - offline_access
+    client_id: ${SUPPLYCHAIN_CLIENT_ID}
+    client_secret_ref: env:SUPPLYCHAIN_CLIENT_SECRET
+    authorize_extra: {}
+
   # Onboard another resource with config only — example:
   # snowflake:
   #   auth_url: https://<acct>.snowflakecomputing.com/oauth/authorize

@@ -1,0 +1,52 @@
+# OpenAPI v2 (Swagger) for an API Gateway that publicly fronts the embedded OAuth AS, so the
+# sc-oauth-as Cloud Run service can stay IAM-only (no --allow-unauthenticated / allUsers) — matching
+# the org constraint and the token-gateway's own front. ${SC_AS_RUN_URL} is injected by scripts/08.
+#
+# API Gateway invokes the backend as its SA (apigw-sa) with jwt_audience = the Cloud Run URL. No
+# `security:` = no inbound auth, which is correct: these are OAuth endpoints hit unauthenticated by
+# the browser (/authorize, /login) or authenticated at the application layer by the token-gateway's
+# OAuth client (/token, /revoke via client_secret) and validated offline (/.well-known/jwks.json).
+swagger: "2.0"
+info:
+  title: supplychain-oauth-as
+  description: Public front for the supply-chain demo OAuth authorization server.
+  version: "1.0.0"
+schemes:
+  - https
+produces:
+  - application/json
+x-google-backend:
+  address: ${SC_AS_RUN_URL}
+  jwt_audience: ${SC_AS_RUN_URL}
+  path_translation: APPEND_PATH_TO_ADDRESS
+paths:
+  /authorize:
+    get:
+      operationId: authorize
+      responses:
+        "200":
+          description: Login + consent page.
+  /login:
+    post:
+      operationId: login
+      responses:
+        "302":
+          description: Redirect back to the OAuth client with an authorization code.
+  /token:
+    post:
+      operationId: token
+      responses:
+        "200":
+          description: Access + refresh token (authorization_code / refresh_token grants).
+  /revoke:
+    post:
+      operationId: revoke
+      responses:
+        "200":
+          description: RFC 7009 revocation.
+  /.well-known/jwks.json:
+    get:
+      operationId: jwks
+      responses:
+        "200":
+          description: Public signing key set.

@@ -72,13 +72,16 @@ root_agent = LlmAgent(
     model="gemini-2.5-flash",
     name="analytics_agent",
     instruction=(
-        "You are a data analytics assistant for the currently signed-in user.\n"
-        "Use the available tools to list datasets/tables and run read-only SQL.\n"
-        "Always: (1) briefly explain what a query does, and (2) summarize results in plain language.\n"
-        "If a tool returns access-denied, explain the signed-in user's IAM lacks access and what "
-        "they CAN access. If a tool fails because no access token is present, tell the user they "
-        "must click the 'Connect' link shown when the chat started, then retry.\n"
-        f"When a project is needed, use `{PROJECT}`."
+        "You are a data assistant for the currently signed-in user. Use only the tools available "
+        "to you to answer questions about the user's own data (these may be BigQuery datasets/SQL, "
+        "supply-chain orders, or other connected resources -- rely on each tool's description).\n"
+        "Always: (1) briefly explain what you are about to do, and (2) summarize results in plain "
+        "language.\n"
+        "If a tool returns access-denied or forbidden, explain that the signed-in user's access "
+        "does not cover that data, and (if known) what they CAN access. If a tool fails because no "
+        "access token is present (e.g. 401/unauthorized), tell the user to click the 'Connect' link "
+        "shown when the chat started, then retry.\n"
+        f"When a BigQuery project is needed, use `{PROJECT}`."
     ),
     tools=_tools,
 )

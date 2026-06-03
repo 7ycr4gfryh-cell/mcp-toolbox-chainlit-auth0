@@ -29,3 +29,7 @@ toolbox
 
 # gateway service venv
 gateway/.venv/
+
+# supply-chain stamp (FastMCP) venv + local server logs
+supplychain/.venv/
+supplychain/*.log
